@@ -3,4 +3,5 @@ build/
 *.keystore
 *.idsig
 *.apk
+!releases/*.apk
 .DS_Store

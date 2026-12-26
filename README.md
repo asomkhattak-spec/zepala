@@ -3,7 +3,9 @@
 **Zepala** is a pure, zero-dependency, 100% offline Android APK built for ultra-fast peer-to-peer file sharing over **Wi-Fi Direct / Local-Only Hotspot**, with a math-driven real-time telemetry engine, **60-block CRC32C verification map**, **ECDH P-256 + AES-256-GCM encryption**, and lossless **Classic Bluetooth RFCOMM fallback**.
 
 ## Download & Install
-Download `Zepala-1.0.0.apk` directly from the **[Releases page](https://github.com/asomkhattak-spec/zepala/releases/latest)** on any Android 8.0+ device and tap to install (or via ADB: `adb install -r Zepala-1.0.0.apk`).
+Download **[Zepala-1.0.0.apk](https://github.com/asomkhattak-spec/zepala/raw/main/releases/Zepala-1.0.0.apk)** (81 KB, Android 8.0+) directly on your phone and tap to install (or via ADB: `adb install -r Zepala-1.0.0.apk`).
+
+You can also browse the file at [`releases/Zepala-1.0.0.apk`](https://github.com/asomkhattak-spec/zepala/blob/main/releases/Zepala-1.0.0.apk) or view the **[v1.0.0 release](https://github.com/asomkhattak-spec/zepala/releases/tag/v1.0.0)**.
 
 ## Highlights
 - **Unified Share Screen:** Simultaneously visible to receive (1-tap **Hotspot / QR** with pure-Java scannable ISO/IEC 18004 QR code) and ready to send (live proximity radar + nearby Wi-Fi Direct peers + system multi-file picker + incoming Share-Sheet support).
