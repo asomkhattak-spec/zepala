@@ -14,7 +14,7 @@ DEX_DIR="$OUT_DIR/dex"
 KEYSTORE="$OUT_DIR/zepala-debug.jks"
 UNALIGNED_APK="$OUT_DIR/zepala-unaligned.apk"
 ALIGNED_APK="$OUT_DIR/zepala-aligned.apk"
-FINAL_APK="$OUT_DIR/Zepala-1.0.0.apk"
+FINAL_APK="$OUT_DIR/Zepala-2.0.0.apk"
 
 echo "==> [1/7] Cleaning build directory..."
 rm -rf "$GEN_DIR" "$CLASSES_DIR" "$TEST_CLASSES_DIR" "$DEX_DIR" "$RES_ZIP" "$UNALIGNED_APK" "$ALIGNED_APK" "$FINAL_APK"

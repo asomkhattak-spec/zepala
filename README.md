@@ -3,12 +3,18 @@
 **Zepala** is a pure, zero-dependency, 100% offline Android APK built for ultra-fast peer-to-peer file sharing over **Wi-Fi Direct / Local-Only Hotspot**, with a math-driven real-time telemetry engine, **60-block CRC32C verification map**, **ECDH P-256 + AES-256-GCM encryption**, and lossless **Classic Bluetooth RFCOMM fallback**.
 
 ## Download & Install
-Download **[Zepala-1.0.0.apk](https://github.com/asomkhattak-spec/zepala/raw/main/releases/Zepala-1.0.0.apk)** (81 KB, Android 8.0+) directly on your phone and tap to install (or via ADB: `adb install -r Zepala-1.0.0.apk`).
+Download **[Zepala-2.0.0.apk](https://github.com/asomkhattak-spec/zepala/raw/main/releases/Zepala-2.0.0.apk)** (Android 8.0+) directly on your phone and tap to install (or via ADB: `adb install -r Zepala-2.0.0.apk`).
 
-You can also browse the file at [`releases/Zepala-1.0.0.apk`](https://github.com/asomkhattak-spec/zepala/blob/main/releases/Zepala-1.0.0.apk) or view the **[v1.0.0 release](https://github.com/asomkhattak-spec/zepala/releases/tag/v1.0.0)**.
+You can also browse the file at [`releases/Zepala-2.0.0.apk`](https://github.com/asomkhattak-spec/zepala/blob/main/releases/Zepala-2.0.0.apk) or view the **[v2.0.0 release](https://github.com/asomkhattak-spec/zepala/releases/tag/v2.0.0)**.
 
-## Highlights
-- **Unified Share Screen:** Simultaneously visible to receive (1-tap **Hotspot / QR** with pure-Java scannable ISO/IEC 18004 QR code) and ready to send (live proximity radar + nearby Wi-Fi Direct peers + system multi-file picker + incoming Share-Sheet support).
+## Highlights (v2.0.0 — 100% Real Radios, Zero Fake Data)
+- **3 Real Simultaneous Discovery Engines:**
+  1. **Wi-Fi Direct (`WifiP2pManager`):** Real peer discovery, real `connect()` group negotiation, and `groupOwnerAddress` socket binding.
+  2. **Local Wi-Fi / Hotspot UDP Beacons (Port `53318`):** Instant automatic peer discovery across any shared router, hotspot, or Local-Only Hotspot with real IP addresses.
+  3. **Classic Bluetooth (`ACTION_FOUND` + Bonded Devices):** Real nearby Bluetooth discovery with live `RSSI dBm` and bi-directional **RFCOMM ServerSocket** receive support.
+- **Direct IP & Local-Only Hotspot QR:** Tap **Hotspot / IP** to spin up a real hotspot with a pure-Java scannable QR code (`WIFI:T:WPA;...`) and your phone's real local IPv4 address — or type a friend's IP to connect directly over TCP port `53317`.
+- **1-Tap Hardware Readiness Fixes:** Detects missing runtime permissions, Wi-Fi off, Location off, or Bluetooth off and gives 1-tap buttons to fix each.
+- **Unified Share Screen:** Simultaneously visible to receive and ready to send with the real system multi-file picker (`ACTION_OPEN_DOCUMENT`) + Share-Sheet (`ACTION_SEND` / `SEND_MULTIPLE`).
 - **4-Step Pure-Connection Health Gate:**
   1. Ephemeral **ECDH P-256** key exchange + **6-digit visual pairing code**
   2. **5-ping RTT & jitter burst**

@@ -7,12 +7,18 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.view.View;
+import com.zepala.app.core.TransferModels.PeerDevice;
+import com.zepala.app.core.TransferModels.TransportType;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * Dual-purpose hardware visualization:
- * - RADAR mode: clean sweeping concentric proximity rings with pulsing self node
+ * Dual-purpose REAL hardware visualization:
+ * - RADAR mode: live proximity sweep rendering ONLY actual discovered devices
+ *   (positioned deterministically from address hash & scaled radius from real RSSI dBm).
+ *   Zero hardcoded fake blips!
  * - CONDUIT mode: physical device-to-device transfer pipe with encrypted packet
- *   capsules moving at velocity scaled logarithmically with real transfer speed
+ *   capsules moving at velocity scaled logarithmically with real transfer speed.
  */
 public final class RadarConduitView extends View {
 
@@ -35,13 +41,16 @@ public final class RadarConduitView extends View {
     private float angleDeg = 0f;
     private float pulsePhase = 0f;
     private boolean active = true;
+    private boolean isScanning = false;
     private boolean isBluetooth = false;
     private boolean isSealed = false;
     private boolean isPaused = false;
     private double speedBps = 0;
-    private String leftLabel = "You";
-    private String rightLabel = "Pixel 9";
-    private String badgeText = "5 GHz · 4 streams";
+    private String leftLabel = "YOU";
+    private String rightLabel = "PEER";
+    private String badgeText = "";
+    private String selectedPeerId = "";
+    private final List<PeerDevice> realPeers = new ArrayList<>();
     private final float[] packetPos = {0f, 0.17f, 0.34f, 0.51f, 0.68f, 0.85f};
 
     public RadarConduitView(Context ctx, ThemePalette palette) {
@@ -57,11 +66,11 @@ public final class RadarConduitView extends View {
 
         textPaint.setTypeface(p.fontBold);
         textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setTextSize(12f * density);
+        textPaint.setTextSize(11f * density);
 
         subPaint.setTypeface(p.fontMono);
         subPaint.setTextAlign(Paint.Align.CENTER);
-        subPaint.setTextSize(10.5f * density);
+        subPaint.setTextSize(9.5f * density);
 
         pipePaint.setStyle(Paint.Style.STROKE);
         pipePaint.setStrokeCap(Paint.Cap.ROUND);
@@ -73,8 +82,18 @@ public final class RadarConduitView extends View {
         invalidate();
     }
 
+    public void setRealPeers(List<PeerDevice> peers, String selectedId, boolean scanning) {
+        this.realPeers.clear();
+        if (peers != null) {
+            this.realPeers.addAll(peers);
+        }
+        this.selectedPeerId = selectedId == null ? "" : selectedId;
+        this.isScanning = scanning;
+        invalidate();
+    }
+
     public void setConduitState(String rightLabel, String badgeText, double speedBps, boolean isBluetooth, boolean isPaused, boolean isSealed) {
-        this.rightLabel = rightLabel == null ? "Peer" : rightLabel;
+        this.rightLabel = rightLabel == null ? "PEER" : rightLabel;
         this.badgeText = badgeText == null ? "" : badgeText;
         this.speedBps = speedBps;
         this.isBluetooth = isBluetooth;
@@ -107,8 +126,10 @@ public final class RadarConduitView extends View {
         float cy = h * 0.5f;
         float maxR = Math.min(w * 0.42f, h * 0.46f);
 
-        angleDeg = (angleDeg + 1.6f) % 360f;
-        pulsePhase = (pulsePhase + 0.02f) % 1f;
+        if (isScanning) {
+            angleDeg = (angleDeg + 2.2f) % 360f;
+            pulsePhase = (pulsePhase + 0.022f) % 1f;
+        }
 
         // Concentric rings
         for (int i = 1; i <= 3; i++) {
@@ -117,46 +138,66 @@ public final class RadarConduitView extends View {
             canvas.drawCircle(cx, cy, r, ringPaint);
         }
 
-        // Expanding sonar ring
-        ringPaint.setColor(ThemePalette.withAlpha(p.success, (int) ((1f - pulsePhase) * 120)));
-        canvas.drawCircle(cx, cy, 18f * density + pulsePhase * maxR * 0.85f, ringPaint);
+        if (isScanning) {
+            // Live expanding sonar ring while real radios scan
+            ringPaint.setColor(ThemePalette.withAlpha(p.success, (int) ((1f - pulsePhase) * 145)));
+            canvas.drawCircle(cx, cy, 18f * density + pulsePhase * maxR * 0.85f, ringPaint);
 
-        // Soft sweep wedge
-        oval.set(cx - maxR, cy - maxR, cx + maxR, cy + maxR);
-        sweepPaint.setStyle(Paint.Style.FILL);
-        sweepPaint.setColor(ThemePalette.withAlpha(p.primary, 28));
-        canvas.drawArc(oval, angleDeg, 58f, true, sweepPaint);
+            // Live radar sweep arc
+            oval.set(cx - maxR, cy - maxR, cx + maxR, cy + maxR);
+            sweepPaint.setStyle(Paint.Style.FILL);
+            sweepPaint.setColor(ThemePalette.withAlpha(p.primary, 32));
+            canvas.drawArc(oval, angleDeg, 62f, true, sweepPaint);
+        }
 
-        // Signal crosshair ticks
+        // Crosshairs
         ringPaint.setColor(ThemePalette.withAlpha(p.border, 120));
         canvas.drawLine(cx - maxR, cy, cx + maxR, cy, ringPaint);
         canvas.drawLine(cx, cy - maxR, cx, cy + maxR, ringPaint);
 
         // Center self phone node
         nodePaint.setColor(p.primary);
-        canvas.drawCircle(cx, cy, 20f * density, nodePaint);
+        canvas.drawCircle(cx, cy, 19f * density, nodePaint);
         textPaint.setColor(p.onPrimary);
-        canvas.drawText("YOU", cx, cy + 4.5f * density, textPaint);
+        canvas.drawText("YOU", cx, cy + 4f * density, textPaint);
 
-        // Peer dots hinting active discovery
-        drawPeerBlip(canvas, cx - maxR * 0.62f, cy - maxR * 0.34f, "P9", p.success);
-        drawPeerBlip(canvas, cx + maxR * 0.56f, cy + maxR * 0.28f, "S25", p.primary);
-        drawPeerBlip(canvas, cx + maxR * 0.68f, cy - maxR * 0.38f, "OP", p.warning);
-    }
+        // Draw ONLY real discovered peers!
+        if (realPeers.isEmpty()) {
+            subPaint.setColor(p.textMuted);
+            String msg = isScanning ? "Listening on Wi-Fi & Bluetooth…" : "No devices found · Tap Scan";
+            canvas.drawText(msg, cx, h - 6f * density, subPaint);
+        } else {
+            int maxDraw = Math.min(realPeers.size(), 10);
+            for (int i = 0; i < maxDraw; i++) {
+                PeerDevice pd = realPeers.get(i);
+                int hash = Math.abs(pd.id.hashCode());
+                double angle = ((hash % 360) * Math.PI / 180.0);
+                // Scale radius inversely with signal strength (-35 dBm close, -95 dBm outer ring)
+                float normDist = Math.max(0.32f, Math.min(0.92f, (-pd.rssiDbm - 30f) / 65f));
+                float px = cx + (float) Math.cos(angle) * (maxR * normDist);
+                float py = cy + (float) Math.sin(angle) * (maxR * normDist);
 
-    private void drawPeerBlip(Canvas canvas, float x, float y, String tag, int col) {
-        nodePaint.setColor(p.card);
-        canvas.drawCircle(x, y, 14f * density, nodePaint);
-        nodeStroke.setColor(col);
-        canvas.drawCircle(x, y, 14f * density, nodeStroke);
-        subPaint.setColor(p.text);
-        canvas.drawText(tag, x, y + 3.8f * density, subPaint);
+                int ringCol = pd.transport == TransportType.BLUETOOTH_RFCOMM
+                        ? p.warning
+                        : (pd.transport == TransportType.LOCAL_HOTSPOT ? p.success : p.primary);
+                boolean isSel = pd.id.equals(selectedPeerId);
+                String tag = pd.name.length() >= 2 ? pd.name.substring(0, 2).toUpperCase() : pd.name.toUpperCase();
+
+                nodePaint.setColor(isSel ? ThemePalette.withAlpha(ringCol, 55) : p.card);
+                canvas.drawCircle(px, py, (isSel ? 16f : 13.5f) * density, nodePaint);
+                nodeStroke.setColor(ringCol);
+                nodeStroke.setStrokeWidth((isSel ? 2.6f : 1.8f) * density);
+                canvas.drawCircle(px, py, (isSel ? 16f : 13.5f) * density, nodeStroke);
+                subPaint.setColor(p.text);
+                canvas.drawText(tag, px, py + 3.5f * density, subPaint);
+            }
+        }
     }
 
     private void drawConduit(Canvas canvas) {
         float w = getWidth();
         float h = getHeight();
-        float cy = h * 0.46f;
+        float cy = h * 0.45f;
         float leftX = 36f * density;
         float rightX = w - 36f * density;
         float pw = 36f * density;
@@ -164,14 +205,12 @@ public final class RadarConduitView extends View {
 
         int accent = isSealed ? p.success : (isBluetooth ? p.warning : p.primary);
 
-        // Channel rail
         float startX = leftX + pw * 0.5f + 8f * density;
         float endX = rightX - pw * 0.5f - 8f * density;
         pipePaint.setShader(null);
         pipePaint.setColor(isSealed ? ThemePalette.withAlpha(p.success, 180) : p.border);
         canvas.drawLine(startX, cy, endX, cy, pipePaint);
 
-        // Flowing speed-scaled encrypted packet capsules
         if (!isPaused && !isSealed && speedBps > 0) {
             float step = (float) Math.max(0.008, Math.min(0.028, Math.log1p(speedBps / 1024.0) / 420.0));
             for (int i = 0; i < packetPos.length; i++) {
@@ -190,14 +229,11 @@ public final class RadarConduitView extends View {
             canvas.drawLine(startX, cy, endX, cy, pipePaint);
         }
 
-        // Sender phone icon
         drawPhoneGlyph(canvas, leftX, cy, pw, ph, p.text, leftLabel);
-        // Receiver phone icon
         drawPhoneGlyph(canvas, rightX, cy, pw, ph, accent, rightLabel);
 
-        // Link badge under conduit
         subPaint.setColor(accent);
-        canvas.drawText(badgeText, (startX + endX) * 0.5f, cy + 26f * density, subPaint);
+        canvas.drawText(badgeText, (startX + endX) * 0.5f, cy + 25f * density, subPaint);
     }
 
     private void drawPhoneGlyph(Canvas canvas, float cx, float cy, float pw, float ph, int strokeColor, String label) {
@@ -205,14 +241,13 @@ public final class RadarConduitView extends View {
         nodePaint.setColor(p.bg);
         canvas.drawRoundRect(oval, 9f * density, 9f * density, nodePaint);
         nodeStroke.setColor(strokeColor);
+        nodeStroke.setStrokeWidth(2f * density);
         canvas.drawRoundRect(oval, 9f * density, 9f * density, nodeStroke);
 
-        // Screen bar inside phone
         nodePaint.setColor(ThemePalette.withAlpha(strokeColor, 40));
         oval.set(cx - pw * 0.30f, cy - ph * 0.30f, cx + pw * 0.30f, cy + ph * 0.16f);
         canvas.drawRoundRect(oval, 3f * density, 3f * density, nodePaint);
 
-        // Bottom pill indicator
         nodePaint.setColor(strokeColor);
         oval.set(cx - 7f * density, cy + ph * 0.30f, cx + 7f * density, cy + ph * 0.36f);
         canvas.drawRoundRect(oval, 2f * density, 2f * density, nodePaint);
