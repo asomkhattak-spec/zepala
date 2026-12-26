@@ -1,0 +1,40 @@
+# Zepala — Offline Wi-Fi & Bluetooth File Sharing (Android)
+
+**Zepala** is a pure, zero-dependency, 100% offline Android APK built for ultra-fast peer-to-peer file sharing over **Wi-Fi Direct / Local-Only Hotspot**, with a math-driven real-time telemetry engine, **60-block CRC32C verification map**, **ECDH P-256 + AES-256-GCM encryption**, and lossless **Classic Bluetooth RFCOMM fallback**.
+
+## Download & Install
+Download `Zepala-1.0.0.apk` directly from the **[Releases page](https://github.com/asomkhattak-spec/zepala/releases/latest)** on any Android 8.0+ device and tap to install (or via ADB: `adb install -r Zepala-1.0.0.apk`).
+
+## Highlights
+- **Unified Share Screen:** Simultaneously visible to receive (1-tap **Hotspot / QR** with pure-Java scannable ISO/IEC 18004 QR code) and ready to send (live proximity radar + nearby Wi-Fi Direct peers + system multi-file picker + incoming Share-Sheet support).
+- **4-Step Pure-Connection Health Gate:**
+  1. Ephemeral **ECDH P-256** key exchange + **6-digit visual pairing code**
+  2. **5-ping RTT & jitter burst**
+  3. **128 KB Echo CRC32 probe** (detects AP isolation or silent corruption immediately)
+  4. Receiver **`StatFs` free-disk check** before sending large videos
+- **Real-Time Telemetry Math Engine (`TelemetryEngine.java`):**
+  - Separates raw socket throughput vs. ACK-verified disk goodput
+  - **20% Trimmed Rolling Mean** (`N = 10` window) for burst/flush spike rejection
+  - **Adaptive EWMA smoothing** (`α = 0.35` on >30% step shifts, `α = 0.15` steady)
+  - **Welford's online variance** (`μ`, `σ`, `CV`) driving honest adaptive `ETA ±σ` bands
+  - **Link Purity Score** (`0–100` radial gauge combining jitter, retry ratio, RSSI, and efficiency `η`)
+  - **BDP Dynamic Chunk Auto-Tuner** (`64 KB–1 MB` on Wi-Fi, `8 KB–32 KB` on Bluetooth)
+- **Confidence-First Native Animations:** Vector launch splash, proximity radar sweep, speed-scaled packet conduit, dual-layer progress bar, live Bezier speed spline + `±σ` confidence ribbon, left-to-right emerald **SHA-256 seal wave**, and self-drawing verified checkmark.
+- **Lossless Bluetooth Fallback:** When Wi-Fi drops or fails the health gate, verified blocks stay locked on disk and a calm bottom sheet offers **Finish with Bluetooth (16 KB chunks)**, **Retry Wi-Fi**, or **Save & pause**.
+
+## Build & Verify
+```bash
+./build.sh
+```
+Runs all **23 JVM core unit tests**, compiles resources with `aapt2`, compiles Java against `android-35`, dexes with `d8`, zip-aligns, signs with `apksigner`, and outputs:
+
+`build/Zepala-1.0.0.apk`
+
+## Install on Android (8.0+)
+```bash
+adb install -r build/Zepala-1.0.0.apk
+```
+*(Or copy `Zepala-1.0.0.apk` onto your phone and tap to install.)*
+
+## Why Zero External Libraries?
+Zepala uses pure Android SDK APIs directly (`WifiManager.LocalOnlyHotspot`, `WifiP2pManager`, `Network.bindSocket()`, `BluetoothAdapter` RFCOMM, `ForegroundService`, hardware-accelerated `Canvas` views, `javax.crypto` ECDH/AES-GCM, and a built-in pure-Java QR encoder) — resulting in a tiny, fast-launching, completely offline, zero-tracker APK.

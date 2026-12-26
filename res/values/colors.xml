@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Crisp Architectural Light Palette -->
+    <color name="zep_bg">#F4F6FA</color>
+    <color name="zep_card">#FFFFFF</color>
+    <color name="zep_surface_alt">#EBF0F7</color>
+    <color name="zep_border">#DCE3EE</color>
+    <color name="zep_text">#0B1220</color>
+    <color name="zep_text_muted">#526077</color>
+    <color name="zep_primary">#0F62FE</color>
+    <color name="zep_primary_soft">#E5EEFF</color>
+    <color name="zep_on_primary">#FFFFFF</color>
+    <color name="zep_success">#0D9464</color>
+    <color name="zep_success_soft">#E3F6EF</color>
+    <color name="zep_warning">#C26D00</color>
+    <color name="zep_warning_soft">#FEF3E0</color>
+    <color name="zep_icon_bg">#0B1220</color>
+</resources>

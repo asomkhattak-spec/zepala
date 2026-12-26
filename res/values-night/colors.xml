@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Deep Obsidian Precision Dark Palette -->
+    <color name="zep_bg">#0A0F1A</color>
+    <color name="zep_card">#111928</color>
+    <color name="zep_surface_alt">#182235</color>
+    <color name="zep_border">#223047</color>
+    <color name="zep_text">#EEF3FA</color>
+    <color name="zep_text_muted">#93A4BD</color>
+    <color name="zep_primary">#3B82F6</color>
+    <color name="zep_primary_soft">#162A4C</color>
+    <color name="zep_on_primary">#FFFFFF</color>
+    <color name="zep_success">#10B981</color>
+    <color name="zep_success_soft">#0D2E25</color>
+    <color name="zep_warning">#F59E0B</color>
+    <color name="zep_warning_soft">#33240A</color>
+    <color name="zep_icon_bg">#0B1220</color>
+</resources>

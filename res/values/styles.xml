@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Zepala" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowBackground">@color/zep_bg</item>
+        <item name="android:statusBarColor">@color/zep_bg</item>
+        <item name="android:navigationBarColor">@color/zep_card</item>
+        <item name="android:colorPrimary">@color/zep_primary</item>
+        <item name="android:colorAccent">@color/zep_primary</item>
+    </style>
+
+    <style name="Theme.Zepala.BottomSheet" parent="@android:style/Theme.DeviceDefault.Dialog">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.52</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:navigationBarColor">@color/zep_card</item>
+    </style>
+</resources>
